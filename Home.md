@@ -1,22 +1,43 @@
-#Viewer Data API Client
+# Viewer Data API Client
 
-
-##Summary 
+## Summary 
 This .Net project You can use this to extract your cash counting data from the cloud for your own purposes.
 
-##How to use
+## How to use
 
-###Add project to your project
+### Add project to your project
 **Clone the project** to your local machine and add it to your .Net Solution.
-###Add the reference **'ViewerApiClientSDK'** to the references for your project
-###Add the reference to the name space **'Tellermate.ViewerApiClientSDK'**
-'
-using Tellermate.ViewerApiClientSDK;
+### Add the reference **'ViewerApiClientSDK'** to the references for your project
+### Add the reference to the name space **'Tellermate.ViewerApiClientSDK'**
 
-'
+`using Tellermate.ViewerApiClientSDK;`
+
 ### The Simplest Code to get some count data
 
-`
+Tellermate will have supplied a user ID and an API access key. Both of these will be in the Guid format. The ID is associated with your company and cannot be changed whereas the access key can be reset should it ever become compromised. Using the supplied information you can create a `Credential` object. See below: 
 
-`
+            tm.Credentials creds = new tm.Credentials()
+            {
+                ID = new Guid("dc09a1ee-799b-4d4d-b33c-7080c09daebd"),
+                Key = new Guid("2f1d1241-ce0e-4b73-a8af-dad1f2cd1a7f"),
+            };
 
+Next create an instance of the `ViewerApiClient` and pass it the credential object 
+
+     tm.ViewerApiClient Vclient = new tm.ViewerApiClient(creds);
+
+
+You can now start accessing the data via the API
+
+All the API calls return a `ClientResult `object. A `ClientResult` is made of three main parts.
+* The root of the data you are requesting is returned in the `ObjectValue` propery
+* The outcome of the communication with the server is returned in the `RequestStatus`. You will want to see a `RequestStatus.OK` but there are other states. Most of them you should not get to see.
+1. OK - The data was retrieved successfully
+ 2. BadToken - Token was not in the correct format
+ 3. NoToken - 
+ 4. Unathorized - Credentials were not correct. Check them and try again. If you can't figure it out contact us.
+ 5. Other - A response from the server that was neither OK or Unauthorized 
+ 6. ApiCodeError - Code Error in the API on the server (Please let us know, so we can investigate to improve)
+ 7. TooManyTries - Tried to connect more than 3 times
+ 8. ClientCodeError - Code error in the Client (Please let us know, so we can investigate to improve)
+* The `Message` property contains various extra information to help with debugging. For example if you get a `RequestStatus.Other` the exact server response will be detailed here
