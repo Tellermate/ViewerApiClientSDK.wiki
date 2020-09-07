@@ -53,5 +53,5 @@ The following example retrieves all the count data from between 1st-Jan-2015 and
 
      else
      {
-          // Handel error
+          // Handle error
      }
